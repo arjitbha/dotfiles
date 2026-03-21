@@ -16,11 +16,11 @@ alias_if_exists "ptop" "bpytop"
 
 alias_if_exists "dc" "docker-compose"
 ## ls
-if command -v exa > /dev/null; then
-  alias ls=exa
-  alias l="exa -1"
-  alias la="exa -la"
-  alias lh="exa -lh"
+if command -v eza > /dev/null; then
+  alias ls=eza
+  alias l="eza -1"
+  alias la="eza -la"
+  alias lh="eza -lh"
 else
   alias l='ls -l'
   alias la='ls -la'
@@ -187,10 +187,6 @@ case "$(uname -s)" in
     for i in awk chgrp chmod chown chroot cut date df du echo egrep env false fgrep find grep join kill link ln logname make mkdir mknod mktemp mv nice nohup paste perf printf pwd readlink realpath rm rmdir sed sort split tac tail tar tee test touch tr true truncate tty uniq unlink unzip uptime users who whoami yes zip; do
       alias_if_exists "$i" "g$i"
     done
-    alias_if_exists "id" "/usr/local/bin/gid"
-    alias rm="/usr/local/bin/grm -i"
-    alias mv="/usr/local/bin/gmv -i"
-    alias cp="/usr/local/bin/gcp -i"
 
     # SEARCHING
 

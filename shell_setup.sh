@@ -63,12 +63,6 @@ fi
 
 mkdir -p $HOME/.zsh
 
-# Fast syntax highlighting plugin
-if [[ ! -d $ZSH/custom/plugins/fast-syntax-highlighting ]]; then
-    git clone https://github.com/zdharma/fast-syntax-highlighting.git $ZSH/custom/plugins/fast-syntax-highlighting
-fi
-
-
 # #######################
 # # VIM-SENSIBLE
 # #######################

@@ -72,7 +72,6 @@ plugins=(
   git
   docker
   docker-compose
-  fast-syntax-highlighting
 )
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
