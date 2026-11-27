@@ -1,4 +1,6 @@
 {
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.2-sol",
   "packages": [
     "npm:@plannotator/pi-extension"
   ]
