@@ -71,6 +71,7 @@ new_pi_sandbox() {
     # sandbox-local and loads it in Herdr panes even when SSH drops the launch env.
     if ! sbx exec -i --workdir /workspace/dotfiles "$name" -- bash -es <<'SBX_BOOTSTRAP'
 ./pkg_install.sh --bootstrap --backup
+sh sandbox/setup-ssh-agent.sh
 printf '\n%s\n' '# Send Pi copies to the host Herdr client through the terminal.' \
     'if [ "${HERDR_ENV:-}" = 1 ]; then export PI_CLIPBOARD_OSC52=1; fi' >> "$HOME/.local-env"
 SBX_BOOTSTRAP

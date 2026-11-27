@@ -12,7 +12,9 @@ On macOS, the installer adds Ghostty if it isn't already installed. Pass `--no-g
 
 ## Docker Sandboxes
 
-On a host with `sbx` and Herdr installed, run `sbxnew NAME [WORKSPACE]` to create and bootstrap a Pi sandbox. This sets Zsh as the sandbox account’s login shell before the first Herdr connection. If Docker Sandboxes still launches Bash for interactive SSH, the linked `.bashrc` hands off to Zsh; noninteractive SSH commands are unchanged. Creating a sandbox does not change the host login shell. New sandboxes use the local Pi kit in `sandbox/pi/`, which does not inject an Anthropic API key, its placeholder, or host Anthropic OAuth credentials. To use Anthropic, authenticate in Pi inside the sandbox. Existing sandboxes are unchanged.
+On a host with `sbx` and Herdr installed, run `sbxnew NAME [WORKSPACE]` to create and bootstrap a Pi sandbox. This sets Zsh as the sandbox account’s login shell before the first Herdr connection. If Docker Sandboxes still launches Bash for interactive SSH, the linked `.bashrc` hands off to Zsh; noninteractive SSH commands are unchanged. Creating a sandbox does not change the host login shell. New sandboxes use the local Pi kit in `sandbox/pi/`, which does not inject an Anthropic API key, its placeholder, or host Anthropic OAuth credentials. To use Anthropic, authenticate in Pi inside the sandbox.
+
+When Docker Sandboxes exposes `/run/ssh-agent.sock`, `sbxnew` configures OpenSSH to use it if `SSH_AUTH_SOCK` is missing or points to an unavailable socket. This lets Git use the existing agent from Herdr panes without copying private keys. To apply the same fix to an existing sandbox with the checkout mounted, run `sbx exec --workdir /workspace/dotfiles NAME sh sandbox/setup-ssh-agent.sh`.
 
 ## After bootstrap
 
