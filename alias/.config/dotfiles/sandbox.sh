@@ -16,7 +16,7 @@ new_pi_sandbox() {
         printf 'Usage: sbxnew NAME [WORKSPACE]\n' >&2
         return 2
     fi
-    local name="$1" workspace dotfiles existing
+    local name="$1" workspace dotfiles kit existing
     case "$name" in
         ''|?|default|-*|*-|*[!a-zA-Z0-9-]*)
             printf 'Use a sandbox name of 2–63 letters, digits, or internal hyphens (not default).\n' >&2
@@ -38,6 +38,12 @@ new_pi_sandbox() {
         return 1
     fi
 
+    kit="$dotfiles/sandbox/pi"
+    if [ ! -f "$kit/spec.yaml" ]; then
+        printf 'Pi sandbox kit not found at %s/spec.yaml.\n' "$kit" >&2
+        return 1
+    fi
+
     # -q lists just the names, so we can refuse to touch an existing sandbox.
     existing=$(sbx ls -q) || return
     if printf '%s\n' "$existing" | grep -Fxq -- "$name"; then
@@ -49,10 +55,9 @@ new_pi_sandbox() {
     workspace=$(cd -P -- "$workspace" && pwd) || return
 
     # --name sets the new sandbox name and its SSH alias (<name>.sbx).
-    # The Pi kit supplies Pi; the first path is the writable project workspace.
-    # The second path mounts the shared dotfiles at /workspace/dotfiles read-only.
-    sbx create --name "$name" \
-        'git+https://github.com/docker/sbx-kits-contrib.git#dir=pi' \
+    # Use the local Pi kit without host credential bindings. Mount the project
+    # writable and the shared dotfiles read-only.
+    sbx create --name "$name" "$kit" \
         "$workspace" "$dotfiles:/workspace/dotfiles:ro" || return
 
     # Keep the sandbox running between bootstrap and SSH attach, without opening Pi.

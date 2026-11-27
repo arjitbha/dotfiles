@@ -12,7 +12,7 @@ On macOS, the installer adds Ghostty if it isn't already installed. Pass `--no-g
 
 ## Docker Sandboxes
 
-On a host with `sbx` and Herdr installed, run `sbxnew NAME [WORKSPACE]` to create and bootstrap a Pi sandbox. This sets Zsh as the sandbox account’s login shell before the first Herdr connection. If Docker Sandboxes still launches Bash for interactive SSH, the linked `.bashrc` hands off to Zsh; noninteractive SSH commands are unchanged. Creating a sandbox does not change the host login shell.
+On a host with `sbx` and Herdr installed, run `sbxnew NAME [WORKSPACE]` to create and bootstrap a Pi sandbox. This sets Zsh as the sandbox account’s login shell before the first Herdr connection. If Docker Sandboxes still launches Bash for interactive SSH, the linked `.bashrc` hands off to Zsh; noninteractive SSH commands are unchanged. Creating a sandbox does not change the host login shell. New sandboxes use the local Pi kit in `sandbox/pi/`, which does not inject an Anthropic API key, its placeholder, or host Anthropic OAuth credentials. To use Anthropic, authenticate in Pi inside the sandbox. Existing sandboxes are unchanged.
 
 ## After bootstrap
 
