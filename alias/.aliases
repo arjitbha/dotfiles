@@ -14,6 +14,13 @@ alias_if_exists "ptop" "bpytop"
 
 # Shortcuts
 alias_if_exists "dc" "docker-compose"
+
+## Docker Sandboxes
+if [ -r "$HOME/.config/dotfiles/sandbox.sh" ]; then
+    source "$HOME/.config/dotfiles/sandbox.sh"
+    alias sbxnew='new_pi_sandbox' # NAME [WORKSPACE]; see sbxnew --help
+fi
+
 ## ls
 if command -v eza > /dev/null; then
   alias ls=eza
