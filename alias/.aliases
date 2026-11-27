@@ -13,7 +13,6 @@ alias_if_exists "ptop" "bpytop"
 
 
 # Shortcuts
-
 alias_if_exists "dc" "docker-compose"
 ## ls
 if command -v eza > /dev/null; then

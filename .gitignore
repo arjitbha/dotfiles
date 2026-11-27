@@ -3,3 +3,12 @@
 
 local
 
+# Backups and app-local runtime state must not be committed.
+/dotfile_bk_*/
+/pi/.pi/agent/*
+!/pi/.pi/agent/settings.json
+!/pi/.pi/agent/AGENTS.md
+!/pi/.pi/agent/skills/
+/herdr/.config/herdr/*
+!/herdr/.config/herdr/config.toml
+

@@ -1,20 +1,23 @@
-## arjitb dotfiles
+# Dotfiles
 
-Custom configuration files for:
-* Bash
-* Zsh
-* Git
-* Tmux
-* Latex
-* Vim
-* Latex includes
-* Custom scripts
-
-### Quick install
+Shared Bash, Zsh, Git, tmux, Herdr and Pi setup for macOS, Debian, and Ubuntu. Clone this repo anywhere and run commands below from the checkout. Run as the user who will use Pi and Herdr, not with `sudo` (on Debian and Ubuntu, the installer uses it only for `apt-get`). On macOS, install [Homebrew](https://brew.sh/) first.
 
 ```sh
-./pkg_install.sh # install package using package manager
-./shell_setup.sh # install shell utilities
-./setup_all.sh   # configure shell utilities
+./pkg_install.sh --bootstrap
 ```
 
+On macOS, the installer adds Ghostty if it isn't already installed. Pass `--no-ghostty` to skip it. The bootstrap installs missing Pi and Herdr using their official installers or Homebrew, links config with GNU Stow, installs the Pi integration and Plannotator, and sets up Oh My Zsh and TPM. It does not change your login shell, install legacy shell extras, or start Herdr.
+
+**Existing files:** `./setup_all.sh --dry-run` previews links and conflicts without writing. If conflicts are expected (for example Debian or Ubuntu's default `.bashrc`, or a local Herdr config), inspect them first, then rerun with `--backup` (`./pkg_install.sh --bootstrap --backup`, or `./setup_all.sh --backup` if tools are installed). Regular conflicting files are moved to a unique backup directory printed under `~/.local/state/dotfiles/`; foreign symlinks and directory conflicts require manual resolution. Correct links are left alone. Review backups for local customizations you want to keep. Close Pi sessions before reapplying settings.
+
+## After bootstrap
+
+- Open a new shell. Run `herdr`, then launch `pi` in a pane. Herdr's prefix is backtick. In Pi, authenticate with `/login` if needed; use `/plannotator-plan-mode` or start `pi --plan`. Existing Pi sessions need `/reload` or a restart to pick up extensions. An already-running Herdr server can use `herdr server reload-config`.
+- For Azure or another remote host, bootstrap there too, set up Pi credentials there, and verify SSH. From your control laptop, register it with `herdr machine add <ssh-alias> --label azure`. Start Pi in the registered remote Herdr session; discover it with `herdr --machine azure agent list`.
+- Keep credentials, local SSH config, machine registrations, logs, sockets, and sessions on each host. Don't copy them into this checkout. Use `~/.local-env` and `~/.local-aliases` for host-specific shell overrides.
+
+## Make a change
+
+Edit the repo, not the live copy. The linked Pi `AGENTS.md` points Pi to the `dotfiles-maintenance` skill for this workflow, including when Pi is opened in another project. Keep your own skills under `pi/.pi/agent/skills/`; use a submodule only for a separately maintained upstream.
+
+Most configs are symlinked; re-run `./setup_all.sh` for new files. Pi's tracked `pi/.pi/agent/settings.json` is a baseline, not a symlink: Pi writes local state into its live settings. Run `./setup_all.sh --pi-settings-only` to merge the baseline into live settings. Baseline keys win (including the entire `packages` list); unlisted live keys are preserved. Then run `pi update --extensions` if packages changed. Neither script commits or pushes changes.
