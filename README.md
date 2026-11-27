@@ -20,10 +20,17 @@ When Docker Sandboxes exposes `/run/ssh-agent.sock`, `sbxnew` configures OpenSSH
 
 ## After bootstrap
 
-- Log out and back in to pick up a changed login shell. Existing shells and panes keep running unchanged. Run `herdr`, then launch `pi` in a pane. Herdr's prefix is backtick. In Pi, authenticate with `/login` if needed; use `/plannotator-plan-mode` or start `pi --plan`. Existing Pi sessions need `/reload` or a restart to pick up extensions. An already-running Herdr server can use `herdr server reload-config`.
+- Log out and back in to pick up a changed login shell. Existing shells and panes keep running unchanged. Run `herdr`, then launch `pi` in a pane. Herdr's prefix is backtick. In Pi, authenticate with `/login` if needed. Existing Pi sessions need `/reload` or a restart to pick up extensions. An already-running Herdr server can use `herdr server reload-config`.
 - Bootstrap installs Herdr Annotate on each host where you run it. If Full is already installed, bootstrap keeps that version and its enabled/disabled state; a Lite install is replaced with Full. Select terminal text and press backtick then `a` to annotate, or backtick then `d` to review documents.
 - For Azure or another remote host, bootstrap there too, set up Pi credentials there, and verify SSH. From your control laptop, register it with `herdr machine add <ssh-alias> --label azure`. Start Pi in the registered remote Herdr session; discover it with `herdr --machine azure agent list`.
 - Keep credentials, local SSH config, machine registrations, logs, sockets, and sessions on each host. Don't copy them into this checkout. Use `~/.local-env` and `~/.local-aliases` for host-specific shell overrides.
+
+## Plan mode in Pi
+
+- **Terminal:** `/plan` toggles terminal plan mode; `pi --terminal-plan` starts with it on. The agent drafts a numbered plan in chat without opening a browser. Choose **Stay in plan mode**, then from the focused agent pane press backtick followed by `Ctrl+o` to review its latest reply in Herdr Annotate. Send feedback to keep iterating. Choose **Execute the plan** in Pi when ready; TUI review feedback does not unlock execution. `/todos` shows progress.
+- **Browser:** `/plannotator-plan-mode`, `Ctrl+Alt+P`, or `pi --plan` still use the Plannotator browser workflow.
+
+Exit one mode before entering the other. Terminal plan mode disables Pi's built-in write tools and filters the agent's shell commands, but is not a security sandbox. The extension is adapted from [Pi v1.7.0's Plan Mode example](https://github.com/earendil-works/pi/tree/v1.7.0/packages/coding-agent/examples/extensions/plan-mode).
 
 ## Make a change
 
