@@ -6,13 +6,14 @@ Shared Bash, Zsh, Git, tmux, Herdr and Pi setup for macOS, Debian, and Ubuntu. C
 ./pkg_install.sh --bootstrap
 ```
 
-On macOS, the installer adds Ghostty if it isn't already installed. Pass `--no-ghostty` to skip it. The bootstrap installs missing Pi and Herdr using their official installers or Homebrew, links config with GNU Stow, installs the Pi integration and Plannotator, and sets up Oh My Zsh and TPM. It does not change your login shell, install legacy shell extras, or start Herdr.
+On macOS, the installer adds Ghostty if it isn't already installed. Pass `--no-ghostty` to skip it. The bootstrap installs missing Pi and Herdr using their official installers or Homebrew, links config with GNU Stow, installs the Herdr Pi integration, Herdr Annotate (Full), and the Plannotator Pi extension, and sets up Oh My Zsh and TPM. It does not change your login shell, install legacy shell extras, or start Herdr.
 
 **Existing files:** `./setup_all.sh --dry-run` previews links and conflicts without writing. If conflicts are expected (for example Debian or Ubuntu's default `.bashrc`, or a local Herdr config), inspect them first, then rerun with `--backup` (`./pkg_install.sh --bootstrap --backup`, or `./setup_all.sh --backup` if tools are installed). Regular conflicting files are moved to a unique backup directory printed under `~/.local/state/dotfiles/`; foreign symlinks and directory conflicts require manual resolution. Correct links are left alone. Review backups for local customizations you want to keep. Close Pi sessions before reapplying settings.
 
 ## After bootstrap
 
 - Open a new shell. Run `herdr`, then launch `pi` in a pane. Herdr's prefix is backtick. In Pi, authenticate with `/login` if needed; use `/plannotator-plan-mode` or start `pi --plan`. Existing Pi sessions need `/reload` or a restart to pick up extensions. An already-running Herdr server can use `herdr server reload-config`.
+- Bootstrap installs Herdr Annotate on each host where you run it. If Full is already installed, bootstrap keeps that version and its enabled/disabled state; a Lite install is replaced with Full. Select terminal text and press backtick then `a` to annotate, or backtick then `d` to review documents.
 - For Azure or another remote host, bootstrap there too, set up Pi credentials there, and verify SSH. From your control laptop, register it with `herdr machine add <ssh-alias> --label azure`. Start Pi in the registered remote Herdr session; discover it with `herdr --machine azure agent list`.
 - Keep credentials, local SSH config, machine registrations, logs, sockets, and sessions on each host. Don't copy them into this checkout. Use `~/.local-env` and `~/.local-aliases` for host-specific shell overrides.
 

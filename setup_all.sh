@@ -120,4 +120,14 @@ stow "${stow_args[@]}" "${packages[@]}"
     fail 'Pi settings directory must not be symlinked.'
 sync_settings
 herdr integration install pi
+
+# Full and Lite share the same plugin ID; only Full provides document review.
+annotate=$(herdr plugin list --plugin annotate --json)
+annotate_full=$(jq -r '
+    .result.plugins | any(.plugin_id == "annotate" and any(.actions[]; .id == "open"))
+' <<< "$annotate")
+if [[ $annotate_full == false ]]; then
+    herdr plugin install --yes plannotator/herdr-annotate
+fi
+
 pi update --extensions
