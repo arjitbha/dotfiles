@@ -8,6 +8,13 @@ case $- in
       *) return;;
 esac
 
+# Docker Sandboxes can still launch Bash after the account shell is changed.
+# Switch only interactive sandbox shells that still report Bash as their default.
+if [ -n "${SANDBOX_ID:-}" ] && [ "${SHELL##*/}" = bash ] && [ -x /bin/zsh ]; then
+    export SHELL=/bin/zsh
+    exec "$SHELL" -l
+fi
+
 # don't put duplicate lines or lines starting with space in the history.
 # See bash(1) for more options
 HISTCONTROL=ignoreboth

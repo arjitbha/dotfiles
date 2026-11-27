@@ -1,4 +1,8 @@
 # Sourced by ~/.aliases (Bash and Zsh).
+herdr-remote() {
+    herdr --remote "$1" --remote-keybindings server "${@:2}"
+}
+
 new_pi_sandbox() {
     case "${1:-}" in
         -h|--help)
@@ -47,10 +51,12 @@ new_pi_sandbox() {
     # --name sets the new sandbox name and its SSH alias (<name>.sbx).
     # The Pi kit supplies Pi; the first path is the writable project workspace.
     # The second path mounts the shared dotfiles at /workspace/dotfiles read-only.
-    # 'create' avoids opening an agent session; 'exec' starts the sandbox for setup.
     sbx create --name "$name" \
         'git+https://github.com/docker/sbx-kits-contrib.git#dir=pi' \
         "$workspace" "$dotfiles:/workspace/dotfiles:ro" || return
+
+    # Keep the sandbox running between bootstrap and SSH attach, without opening Pi.
+    sbx run --detach --name "$name" || return
 
     # --workdir runs setup from the mounted checkout; -i keeps stdin open.
     # '--' separates sbx arguments from 'bash -es', which reads the heredoc
@@ -68,7 +74,13 @@ SBX_BOOTSTRAP
         return 1
     fi
 
-    # --remote runs the client on the host (for clipboard support) and attaches
-    # over SSH to the sandbox. This uses the *.sbx config from 'sbx setup ssh'.
+    # Regenerate the SSH config and known_hosts before attaching, especially if
+    # this name was previously used by a different sandbox identity.
+    if ! sbx setup ssh; then
+        printf 'SSH setup failed; sandbox %s was kept. Retry with: sbx setup ssh\n' "$name" >&2
+        return 1
+    fi
+
+    # --remote runs the client on the host (for clipboard support).
     herdr --remote "$name.sbx"
 }
