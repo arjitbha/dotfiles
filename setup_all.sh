@@ -120,6 +120,9 @@ stow "${stow_args[@]}" "${packages[@]}"
     fail 'Pi settings directory must not be symlinked.'
 sync_settings
 herdr integration install pi
+if command -v wt >/dev/null; then
+    wt config plugins pi install --yes
+fi
 
 # Full and Lite share the same plugin ID; only Full provides document review.
 annotate=$(herdr plugin list --plugin annotate --json)

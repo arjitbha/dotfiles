@@ -135,3 +135,8 @@ alias ohmyzsh="code ~/.oh-my-zsh"
 if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
+
+# Worktrunk wrapper and completions (managed here, not by `wt config shell install`).
+if command -v wt >/dev/null 2>&1; then
+    eval "$(wt config shell init zsh)"
+fi

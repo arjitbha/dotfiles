@@ -139,4 +139,9 @@ fi
 # Start fuzzy finder for reverse search
 [ -f ~/.fzf.bash ] && source ~/.fzf.bash
 
+# Worktrunk wrapper and completions (managed here, not by `wt config shell install`).
+if command -v wt >/dev/null 2>&1; then
+    eval "$(wt config shell init bash)"
+fi
+
 #============================================ arjitb ============================================
