@@ -37,3 +37,5 @@ Exit one mode before entering the other. Terminal plan mode disables Pi's built-
 Edit the repo, not the live copy. The linked Pi `AGENTS.md` points Pi to the `dotfiles-maintenance` skill for this workflow, including when Pi is opened in another project. Keep your own skills under `pi/.pi/agent/skills/`; use a submodule only for a separately maintained upstream.
 
 Most configs are symlinked; re-run `./setup_all.sh` for new files. Pi's tracked `pi/.pi/agent/settings.json` is a baseline, not a symlink: Pi writes local state into its live settings. Run `./setup_all.sh --pi-settings-only` to merge the baseline into live settings. Baseline keys win (including the entire `packages` list); unlisted live keys are preserved. Then run `pi update --extensions` if packages changed. Neither script commits or pushes changes.
+
+The Pi baseline installs Plannotator, RPIV Ask User Question (structured prompts), and Pi Web Access (web search and page fetching). Web provider credentials, if configured, stay in the untracked live `~/.pi/agent/web-search.json`.

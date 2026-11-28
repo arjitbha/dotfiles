@@ -2,6 +2,8 @@
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.2-sol",
   "packages": [
-    "npm:@plannotator/pi-extension"
+    "npm:@plannotator/pi-extension",
+    "npm:@juicesharp/rpiv-ask-user-question@2.16.0",
+    "npm:pi-web-access@0.48.0"
   ]
 }
