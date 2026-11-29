@@ -5,22 +5,42 @@ cd -- "$(dirname -- "$0")"
 os=$(uname -s)
 bootstrap=false
 backup=false
-ghostty=true
 worktrunk_only=false
-for arg in "$@"; do
-    case "$arg" in
+orca_only=false
+profile=
+usage() {
+    printf '%s\n' \
+        'Usage: pkg_install.sh [--profile sandbox|server|client] [--bootstrap [--backup]]' \
+        '       pkg_install.sh --profile sandbox|server|client --orca-only' \
+        '       pkg_install.sh --worktrunk-only'
+}
+while (($#)); do
+    case "$1" in
+        --profile)
+            if [[ -n $profile || $# -lt 2 ]]; then usage >&2; exit 2; fi
+            profile=$2
+            case "$profile" in sandbox|server|client) ;; *) usage >&2; exit 2 ;; esac
+            shift
+            ;;
+        --orca-only) orca_only=true ;;
         --bootstrap) bootstrap=true ;;
         --backup) backup=true ;;
-        --no-ghostty) ghostty=false ;;
         --worktrunk-only) worktrunk_only=true ;;
-        -h|--help) echo 'Usage: pkg_install.sh [--bootstrap [--backup]] [--no-ghostty] | --worktrunk-only'; exit 0 ;;
-        *) printf 'Unknown option: %s\n' "$arg" >&2; exit 1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
     esac
+    shift
 done
-if $backup && ! $bootstrap; then echo '--backup requires --bootstrap.' >&2; exit 1; fi
-if $worktrunk_only && { $bootstrap || ! $ghostty; }; then
-    echo '--worktrunk-only cannot be combined with bootstrap or Ghostty options.' >&2
-    exit 1
+if { $backup && ! $bootstrap; } ||
+    { $worktrunk_only && { $bootstrap || $orca_only || [[ -n $profile ]]; }; } ||
+    { $orca_only && { [[ -z $profile ]] || $bootstrap; }; }; then
+    usage >&2
+    exit 2
+fi
+if [[ -n $profile ]]; then
+    # shellcheck source=orca/install.sh
+    source ./orca/install.sh
+    check_orca_profile "$profile" "$os"
 fi
 
 install_worktrunk_linux() (
@@ -45,6 +65,10 @@ install_worktrunk_linux() (
 )
 
 export PATH="$HOME/.pi/agent/bin:$HOME/.local/bin:$PATH"
+if $orca_only; then
+    install_orca_profile "$profile"
+    exit 0
+fi
 case "$os" in
     Darwin)
         if ! command -v brew >/dev/null; then
@@ -56,12 +80,6 @@ case "$os" in
         if ! command -v wt >/dev/null; then brew install worktrunk; fi
         if $worktrunk_only; then wt --version; exit 0; fi
         brew install coreutils tmux zsh jq bat stow eza htop neovim wget fzf git
-        if ! command -v herdr >/dev/null; then brew install herdr; fi
-        if $ghostty && ! command -v ghostty >/dev/null &&
-            [[ ! -d /Applications/Ghostty.app && ! -d "$HOME/Applications/Ghostty.app" ]] &&
-            ! brew list --cask ghostty >/dev/null 2>&1; then
-            brew install --cask ghostty
-        fi
         ;;
     Linux)
         [[ -r /etc/os-release ]] || { echo 'Cannot identify Linux distribution.' >&2; exit 1; }
@@ -90,11 +108,11 @@ install_from() (
     curl -fsSL "$1" -o "$installer"
     sh "$installer"
 )
-if ! command -v herdr >/dev/null; then install_from https://herdr.dev/install.sh; fi
 if ! command -v pi >/dev/null; then install_from https://pi.dev/install.sh; fi
 hash -r
-herdr --version
 pi --version
+
+if [[ -n $profile ]]; then install_orca_profile "$profile"; fi
 
 if $bootstrap; then
     if $backup; then ./setup_all.sh --backup; else ./setup_all.sh; fi

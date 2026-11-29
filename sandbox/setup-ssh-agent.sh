@@ -1,5 +1,5 @@
 #!/bin/sh
-# Keep Docker Sandboxes' agent usable when Herdr's pane socket is unavailable.
+# Use Docker Sandboxes' SSH agent when the session has no usable agent socket.
 set -eu
 [ -S /run/ssh-agent.sock ] || exit 0
 

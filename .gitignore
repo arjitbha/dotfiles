@@ -12,6 +12,4 @@ local
 !/pi/.pi/agent/extensions/
 /pi/.pi/agent/extensions/*
 !/pi/.pi/agent/extensions/terminal-plan-mode/
-/herdr/.config/herdr/*
-!/herdr/.config/herdr/config.toml
 

@@ -1,14 +1,11 @@
 # Sourced by ~/.aliases (Bash and Zsh).
-herdr-remote() {
-    herdr --remote "$1" --remote-keybindings server "${@:2}"
-}
-
 new_pi_sandbox() {
     case "${1:-}" in
         -h|--help)
             printf '%s\n' 'Usage: sbxnew NAME [WORKSPACE]' \
                 '  NAME        New sandbox name, also used as NAME.sbx for SSH.' \
                 '  WORKSPACE   Writable host directory (default: ~/Documents/NAME).' \
+                '  Run on the client machine with the Docker Sandboxes CLI (sbx) installed.' \
                 '  DOTFILES_DIR may override the checkout (default: ~/Documents/dotfiles).'
             return 0 ;;
     esac
@@ -27,8 +24,8 @@ new_pi_sandbox() {
         return 2
     fi
 
-    command -v sbx >/dev/null && command -v herdr >/dev/null || {
-        printf 'Install sbx and Herdr on the host first.\n' >&2
+    command -v sbx >/dev/null || {
+        printf 'Run sbxnew from the client machine with the Docker Sandboxes CLI (sbx) installed.\n' >&2
         return 1
     }
     dotfiles=${DOTFILES_DIR:-"$HOME/Documents/dotfiles"}
@@ -47,7 +44,7 @@ new_pi_sandbox() {
     # -q lists just the names, so we can refuse to touch an existing sandbox.
     existing=$(sbx ls -q) || return
     if printf '%s\n' "$existing" | grep -Fxq -- "$name"; then
-        printf 'Sandbox %s already exists; attach with: herdr --remote %s.sbx\n' "$name" "$name" >&2
+        printf 'Sandbox %s already exists; connect to %s.sbx in Orca Desktop.\n' "$name" "$name" >&2
         return 1
     fi
     workspace=${2:-"$HOME/Documents/$name"}
@@ -67,13 +64,10 @@ new_pi_sandbox() {
     # '--' separates sbx arguments from 'bash -es', which reads the heredoc
     # from stdin (-s) and stops on failure (-e).
     # --bootstrap installs tools and links configs; --backup preserves stock files
-    # that would otherwise conflict. ~/.local-env keeps the clipboard override
-    # sandbox-local and loads it in Herdr panes even when SSH drops the launch env.
+    # that would otherwise conflict.
     if ! sbx exec -i --workdir /workspace/dotfiles "$name" -- bash -es <<'SBX_BOOTSTRAP'
-./pkg_install.sh --bootstrap --backup
+./pkg_install.sh --profile sandbox --bootstrap --backup
 sh sandbox/setup-ssh-agent.sh
-printf '\n%s\n' '# Send Pi copies to the host Herdr client through the terminal.' \
-    'if [ "${HERDR_ENV:-}" = 1 ]; then export PI_CLIPBOARD_OSC52=1; fi' >> "$HOME/.local-env"
 SBX_BOOTSTRAP
     then
         printf 'Bootstrap failed; sandbox %s was kept for troubleshooting.\n' "$name" >&2
@@ -87,6 +81,5 @@ SBX_BOOTSTRAP
         return 1
     fi
 
-    # --remote runs the client on the host (for clipboard support).
-    herdr --remote "$name.sbx"
+    printf 'Sandbox ready. In Orca Desktop, add SSH target %s.sbx with username _default_user_.\n' "$name"
 }

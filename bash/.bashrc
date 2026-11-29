@@ -9,8 +9,9 @@ case $- in
 esac
 
 # Docker Sandboxes can still launch Bash after the account shell is changed.
-# Switch only interactive sandbox shells that still report Bash as their default.
-if [ -n "${SANDBOX_ID:-}" ] && [ "${SHELL##*/}" = bash ] && [ -x /bin/zsh ]; then
+# Keep Orca-managed Bash alive so its startup wrapper can signal readiness.
+if [ -n "${SANDBOX_ID:-}" ] && [ -z "${ORCA_TERMINAL_HANDLE:-}" ] &&
+   [ "${SHELL##*/}" = bash ] && [ -x /bin/zsh ]; then
     export SHELL=/bin/zsh
     exec "$SHELL" -l
 fi

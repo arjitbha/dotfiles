@@ -18,7 +18,7 @@ if [[ ! -d "$HOME/.tmux/plugins/tpm" ]]; then
     git clone --depth 1 https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
 fi
 
-# Use the system Zsh path, shared with the Herdr pane configuration.
+# Use the system Zsh path for the login shell.
 zsh_path=/bin/zsh
 login_user=$(id -un)
 if [[ ! -x "$zsh_path" ]] || ! grep -Fxq "$zsh_path" /etc/shells; then

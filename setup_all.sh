@@ -23,8 +23,8 @@ done
 if { $backup && $dry_run; } || { $settings_only && { $backup || $dry_run; }; }; then
     fail 'Choose at most one option.'
 fi
-[[ -z ${PI_CODING_AGENT_DIR:-} && -z ${HERDR_CONFIG_PATH:-} && ${XDG_CONFIG_HOME:-$HOME/.config} == "$HOME/.config" ]] ||
-    fail 'This bootstrap expects the default Pi and Herdr config paths; unset custom directory overrides first.'
+[[ -z ${PI_CODING_AGENT_DIR:-} && ${XDG_CONFIG_HOME:-$HOME/.config} == "$HOME/.config" ]] ||
+    fail 'This bootstrap expects the default Pi and XDG config paths; unset custom directory overrides first.'
 command -v jq >/dev/null || fail 'Install jq first (see pkg_install.sh).'
 
 baseline="$repo/pi/.pi/agent/settings.json"
@@ -68,12 +68,12 @@ fi
 
 command -v stow >/dev/null || fail 'Install GNU Stow first (see pkg_install.sh).'
 if ! $dry_run; then
-    command -v pi >/dev/null && command -v herdr >/dev/null || fail 'Install Pi and Herdr first (see pkg_install.sh).'
+    command -v pi >/dev/null || fail 'Install Pi first (see pkg_install.sh).'
 fi
 
 # settings.json is a baseline, not a live link: Pi writes runtime state there.
 stow_args=(--dir="$repo" --target="$home" --no-folding --ignore='(^|/)settings\.json$')
-packages=(alias bash env git scripts stow tmux zsh herdr pi)
+packages=(alias bash env git scripts stow tmux zsh pi)
 preview() { LC_ALL=C stow --simulate --verbose "${stow_args[@]}" "${packages[@]}"; }
 if ! result=$(preview 2>&1); then
     printf '%s\n' "$result" >&2
@@ -119,18 +119,7 @@ stow "${stow_args[@]}" "${packages[@]}"
 [[ $(cd -- "$(dirname -- "$settings")" && pwd -P) == "$home/.pi/agent" ]] ||
     fail 'Pi settings directory must not be symlinked.'
 sync_settings
-herdr integration install pi
 if command -v wt >/dev/null; then
     wt config plugins pi install --yes
 fi
-
-# Full and Lite share the same plugin ID; only Full provides document review.
-annotate=$(herdr plugin list --plugin annotate --json)
-annotate_full=$(jq -r '
-    .result.plugins | any(.plugin_id == "annotate" and any(.actions[]; .id == "open"))
-' <<< "$annotate")
-if [[ $annotate_full == false ]]; then
-    herdr plugin install --yes plannotator/herdr-annotate
-fi
-
 pi update --extensions
