@@ -7,13 +7,7 @@
 	process = git-lfs filter-process
 	required = true
 [core]
-	editor = code --wait
 	excludesfile = ~/.gitignore_global
-	pager = diff-so-fancy | less --tabs=4 -RFX
-[diff]
-	tool = meld
-[merge]
-	tool = meld
 [alias]
 	fpush = push --force-with-lease
     graph = log --all --graph --pretty=format:'%C(auto)%h%C(auto)%d %s %C(dim white)(%aN, %ar)'
