@@ -2,13 +2,16 @@
 
 Shared Bash, Zsh, Git, tmux, Pi, and optional Orca setup for macOS, Debian, and Ubuntu. Clone this repo anywhere and run commands below from the checkout. Run as the user who will use the tools, not with `sudo` (on Debian and Ubuntu, the installer uses it for package installation and to change the login shell if needed). On macOS, install [Homebrew](https://brew.sh/) first.
 
-Choose an Orca profile for the machine:
+## Choose an Orca setup
 
-| Profile | Where to run it | Orca components |
+Choose based on **which machine should own your Orca sessions**, not just where the agents should run. Both Orca Server and the `orcad` SSH relay can run agents, terminals, and Git on a remote machine. Orca Server also owns the projects, worktrees, tabs, and sessions, so you can reconnect to that same Orca instance later. With the SSH relay, your desktop manages the Orca session and uses the remote machine to do the work.
+
+| What you want | Bootstrap option | How you connect |
 | --- | --- | --- |
-| `sandbox` | Inside a Debian/Ubuntu Docker Sandbox | Prepares the toolchain for the `orcad` SSH relay. Orca Desktop deploys the matching relay on first connect; no full server or desktop app is installed. |
-| `server` | Always-on Debian/Ubuntu host, outside a sandbox | Installs the upstream headless Orca Server bundle, without the desktop app. |
-| `client` | Your personal Mac or Debian/Ubuntu desktop | Installs Orca ADE (Desktop), without provisioning a headless server or an SSH relay on this machine. |
+| Install the Orca UI on your Mac or Debian/Ubuntu desktop | `--profile client` installs Orca Desktop | Open Orca Desktop locally. |
+| Have an always-on Debian/Ubuntu host own Orca sessions independently of your desktop | `--profile server` installs headless Orca Server. You start it separately. | Pair under **Settings → Remote Orca Servers**. |
+| Run agents inside a Debian/Ubuntu Docker Sandbox from your desktop | `--profile sandbox` prepares relay build dependencies; it does not install Orca Server. | Add `NAME.sbx` under **Settings → SSH**. Orca Desktop deploys `orcad` on first connect. |
+| Run agents on a regular SSH host from your desktop, even if the host is always on | No profile. Use `./pkg_install.sh --bootstrap` if you want the shared tools and dotfiles. | Add the host under **Settings → SSH**. `orcad` is not sandbox-specific. |
 
 ```sh
 ./pkg_install.sh --profile client --bootstrap   # on your personal computer
@@ -16,7 +19,7 @@ Choose an Orca profile for the machine:
 ./pkg_install.sh --profile sandbox --bootstrap  # inside a sandbox
 ```
 
-Omit `--profile` for the shared dotfiles setup without Orca. For an already bootstrapped machine, use `./pkg_install.sh --profile PROFILE --orca-only` to leave the shared toolchain, links, and Pi settings alone. Profiles do not remove existing installs or runtime state. Linux server and desktop installs use pinned upstream releases for x86-64 and ARM64; macOS uses Orca’s Homebrew cask.
+Profiles only change the Orca-specific setup; the shared bootstrap is the same. Omit `--profile` if you don't want bootstrap to install or prepare anything for Orca. For an already bootstrapped machine, use `./pkg_install.sh --profile PROFILE --orca-only` to leave the shared toolchain, links, and Pi settings alone. Profiles do not remove existing installs or runtime state. Linux server and desktop installs use pinned upstream releases for x86-64 and ARM64; macOS uses Orca’s Homebrew cask.
 
 The bootstrap installs Pi if needed, links config with GNU Stow, installs the Plannotator Pi extension, and sets up Oh My Zsh and TPM. It sets `/bin/zsh` as your login shell and does not start Orca.
 
@@ -41,7 +44,7 @@ When Docker Sandboxes exposes `/run/ssh-agent.sock`, `sbxnew` configures OpenSSH
 ## After bootstrap
 
 - Open a new login shell to pick up a changed login shell. Launch `pi` in an Orca terminal and authenticate with `/login` if needed. Existing Pi sessions need `/reload` or a restart to pick up extension changes.
-- For an SSH-only remote host, bootstrap there too, set up Pi credentials there, and verify SSH. Add the host under **Settings → SSH** in Orca Desktop.
+- For an SSH-only remote host, verify SSH and set up Pi credentials on that host. On Linux, if Orca can connect but remote terminals won't start, check that the host has the build toolchain for `node-pty` (on Debian/Ubuntu, `build-essential` and `python3`).
 - Migrating an older setup? On each previously bootstrapped machine, run `herdr integration uninstall pi` and `herdr plugin uninstall annotate` if those integrations are installed. Remove `~/.config/herdr/config.toml` only if it is the old dotfiles symlink. In `~/.local-env`, remove the old `HERDR_ENV`-guarded `PI_CLIPBOARD_OSC52` override if present. The bootstrap leaves old binaries and session data alone.
 - Keep credentials, local SSH config, machine registrations, logs, sockets, and sessions on each host. Don't copy them into this checkout. Use `~/.local-env` and `~/.local-aliases` for host-specific shell overrides.
 
